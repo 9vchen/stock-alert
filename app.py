@@ -8,6 +8,9 @@ import json
 import os
 import time
 from datetime import datetime
+from zoneinfo import ZoneInfo
+
+TAIPEI = ZoneInfo("Asia/Taipei")
 
 import pandas as pd
 import streamlit as st
@@ -122,7 +125,7 @@ def build_txt_report(now, cfg, r1, r2, r3, r4, failed):
     kd_th = cfg["kd_params"]["k_threshold"]
     n3 = cfg["condition3_params"]["daily_ma"]
     n4 = cfg["condition4_params"]["daily_ma"]
-    lines = [f"台股四條件通報  資料時間:{now:%Y-%m-%d %H:%M}",
+    lines = [f"台股四條件通報  掃描時間(台北):{now:%Y-%m-%d %H:%M}",
              "(資料來源:Yahoo Finance,可能有延遲;僅為技術訊號提醒,非投資建議)", ""]
 
     def sec(title, rows):
@@ -175,7 +178,7 @@ def main():
         return
 
     if go:
-        now = datetime.now()
+        now = datetime.now(TAIPEI)
         r1, r2, r3, r4, failed = scan(cfg)
         st.session_state["last_result"] = (now, r1, r2, r3, r4, failed)
 
@@ -184,7 +187,7 @@ def main():
     n3 = cfg["condition3_params"]["daily_ma"]
     n4 = cfg["condition4_params"]["daily_ma"]
 
-    st.success(f"掃描完成!資料時間:{now:%Y-%m-%d %H:%M}")
+    st.success(f"掃描完成!掃描時間(台北):{now:%Y-%m-%d %H:%M}")
 
     m1, m2_, m3_, m4_ = st.columns(4)
     m1.metric(f"條件一 KD<{kd_th}", f"{len(r1)} 檔")
